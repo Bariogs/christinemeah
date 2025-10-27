@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Completed Appointments</title>
+  <style>
+    body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  min-height: 100vh;
+  padding: 40px 20px;
+  margin: 0;
+}
+
+/* Container for the table */
+.table-wrapper {
+  max-width: 1200px;
+  margin: 0 auto;
+  background: white;
+  border-radius: 20px;
+  padding: 30px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+}
+
+table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  margin-top: 20px;
+  overflow: hidden;
+  border-radius: 12px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+}
+
+thead {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+}
+
+th {
+  padding: 18px 16px;
+  text-align: left;
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  border: none;
+}
+
+th:first-child {
+  border-top-left-radius: 12px;
+}
+
+th:last-child {
+  border-top-right-radius: 12px;
+}
+
+td {
+  padding: 16px;
+  text-align: left;
+  border: none;
+  border-bottom: 1px solid #f0f0f0;
+  font-size: 15px;
+  color: #444;
+}
+
+tbody tr {
+  background-color: white;
+  transition: all 0.3s ease;
+}
+
+tbody tr:nth-child(even) {
+  background-color: #f8f9ff;
+}
+
+tbody tr:hover {
+  background-color: #e8eaff;
+  transform: scale(1.01);
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15);
+}
+
+tbody tr:last-child td:first-child {
+  border-bottom-left-radius: 12px;
+}
+
+tbody tr:last-child td:last-child {
+  border-bottom-right-radius: 12px;
+}
+
+tbody tr:last-child td {
+  border-bottom: none;
+}
+
+tbody td {
+  vertical-align: middle;
+}
+
+/* Button styles */
+.btn-container {
+  margin-top: 30px;
+  display: flex;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+button {
+  padding: 14px 28px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  border-radius: 10px;
+  color: white;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+  position: relative;
+  overflow: hidden;
+}
+
+button::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.3);
+  transform: translate(-50%, -50%);
+  transition: width 0.6s, height 0.6s;
+}
+
+button:hover::before {
+  width: 300px;
+  height: 300px;
+}
+
+#back-btn {
+  background: linear-gradient(135deg, #6b7280 0%, #4b5563 100%);
+}
+
+#download-btn {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+}
+
+button:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+}
+
+button:active {
+  transform: translateY(-1px);
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+  body {
+    padding: 20px 10px;
+  }
+  
+  .table-wrapper {
+    padding: 20px;
+    border-radius: 15px;
+  }
+  
+  table {
+    font-size: 14px;
+  }
+  
+  th, td {
+    padding: 12px 10px;
+  }
+  
+  th {
+    font-size: 13px;
+  }
+  
+  button {
+    width: 100%;
+    padding: 12px 20px;
+  }
+  
+  .btn-container {
+    flex-direction: column;
+    gap: 10px;
+  }
+}
+
+/* Smooth scrolling for overflow */
+@media (max-width: 600px) {
+  .table-wrapper {
+    overflow-x: auto;
+  }
+  
+  table {
+    min-width: 600px;
+  }
+}
+
+/* Loading animation effect (optional enhancement) */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+tbody tr {
+  animation: fadeIn 0.5s ease-out backwards;
+}
+
+tbody tr:nth-child(1) { animation-delay: 0.1s; }
+tbody tr:nth-child(2) { animation-delay: 0.2s; }
+tbody tr:nth-child(3) { animation-delay: 0.3s; }
+tbody tr:nth-child(4) { animation-delay: 0.4s; }
+tbody tr:nth-child(5) { animation-delay: 0.5s; }
+  </style>
+</head>
+<body>
+
+  <h2>Completed Appointments</h2>
+
+  <div class="btn-container">
+    <button id="back-btn">Back</button>
+    <button id="download-btn">Download Data</button>
+  </div>
+
+  <table border="1">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>ID</th>
+        <th>Course</th>
+        <th>Block</th>
+        <th>Reason</th>
+        <th>Medicine</th>
+        <th>Quantity</th>
+        <th>Notes</th>
+      </tr>
+    </thead>
+    <tbody id="completed-list"></tbody>
+  </table>
+
+  <script>
+    const completedAppointments = JSON.parse(localStorage.getItem("completedAppointments")) || [];
+    const tbody = document.getElementById("completed-list");
+
+    completedAppointments.forEach(item => {
+      const row = document.createElement("tr");
+      row.innerHTML = `
+        <td>${item.name}</td>
+        <td>${item.id}</td>
+        <td>${item.course}</td>
+        <td>${item.block}</td>
+        <td>${item.reason}</td>
+        <td>${item.medicine}</td>
+        <td>${item.quantity}</td>
+        <td>${item.notes}</td>
+      `;
+      tbody.appendChild(row);
+    });
+
+    // Back button
+    document.getElementById("back-btn").addEventListener("click", () => {
+      window.location.href = "nurse.html";
+    });
+
+    // Download table data as CSV
+    document.getElementById("download-btn").addEventListener("click", () => {
+      let csv = "Name,ID,Course,Block,Reason,Medicine,Quantity,Notes\n";
+      completedAppointments.forEach(item => {
+        csv += `${item.name},${item.id},${item.course},${item.block},${item.reason},${item.medicine},${item.quantity},${item.notes}\n`;
+      });
+
+      const blob = new Blob([csv], { type: "text/csv" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "completed_appointments.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nurse Dashboard | Clinic Portal</title>
+    <link rel="stylesheet" href="nurse.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <div class="profile-header">
+            <h1>Nurse/Staff Clinic Dashboard</h1>
+            <p>Welcome, <span id="displayName">Nurse</span>!</p>
+        </div>
+
+        <div class="profile-data">
+            <h2>Your Credentials:</h2>
+            <p><strong></strong> <span id="profile"></span></p>
+            <p><strong></strong> <span id="userType"></span></p>
+            <p><strong></strong> <span id="fullName"></span></p>
+            <p><strong></strong> <span id="licenseNumber"></span></p>
+            <p><strong></strong> <span id="email"></span></p>
+            <p><strong></strong> <span id="contact"></span></p>
+            
+            
+        </div>
+        
+        
+        <!-- Buttons -->
+        <button class="logout-btn" onclick="logout()">Log Out</button>
+        <button class="file-btn" onclick="window.location.href='file.html'">Open File</button>
+        <button class="appointment-btn" onclick="window.location.href='appointment.html'">Appointment</button>
+    </div>
+
+    <div class="weather-container">
+        <div class="header">
+            <h1>5-Day Weather Forecast</h1>
+            <p>Rizal, Zamboanga Peninsula, Philippines</p>
+        </div>
+        <div class="forecast-grid"></div>
+    </div>
+
+    <div id="hourly-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modal-title">Hourly Forecast</h2>
+                <span class="close-button">&times;</span>
+            </div>
+            <div id="hourly-forecast-content" class="hourly-forecast-grid">
+                </div>
+        </div>
+    </div>
+
+    <script src="nurse.js"></script>
+</body>
+</html>

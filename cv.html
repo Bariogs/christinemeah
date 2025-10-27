@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Weather Forecast - Rizal, Zamboanga Peninsula</title>
+    <style>
+        /* Import the friendly 'Nunito' font from Google Fonts */
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700&display=swap');
+
+body {
+    font-family: 'Nunito', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    /* A warm, friendly background gradient */
+    background: linear-gradient(to bottom right, #fffde7, #fbe9e7);
+    color: #4a4a4a; /* A softer, warmer black for text */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+    padding: 20px;
+}
+
+.weather-container {
+    background-color: rgba(255, 255, 255, 0.9); /* Slightly transparent to show the gradient */
+    border-radius: 20px; /* More rounded corners */
+    box-shadow: 0 8px 32px rgba(90, 90, 110, 0.15); /* Softer, more diffuse shadow */
+    padding: 30px;
+    width: 100%;
+    max-width: 800px;
+    position: relative;
+    backdrop-filter: blur(10px); /* Frosted glass effect */
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.header {
+    text-align: center;
+    border-bottom: 2px solid #f0f0f0;
+    padding-bottom: 15px;
+    margin-bottom: 25px;
+}
+
+.header h1 {
+    margin: 0;
+    font-size: 2.2em;
+    color: #e67e22; /* A warm, inviting orange */
+}
+
+.header p {
+    margin: 5px 0 0;
+    font-size: 1.1em;
+    color: #888;
+}
+
+.forecast-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 20px;
+}
+
+.day-card {
+    background-color: #fff;
+    border-radius: 12px;
+    padding: 20px 15px;
+    text-align: center;
+    border: 1px solid #f0f0f0;
+    opacity: 0;
+    transform: translateY(20px);
+    animation: fadeIn 0.5s forwards;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.day-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 10px 25px rgba(90, 90, 110, 0.2);
+}
+
+.day-card.today {
+    background-color: #fff9c4; /* A soft, sunny yellow */
+    border-left: 5px solid #f39c12; /* A complementary golden yellow */
+}
+
+.day-card h3 {
+    margin: 0 0 10px;
+    font-size: 1.1em;
+    color: #34495e;
+}
+
+.weather-icon {
+    font-size: 3em;
+    margin-bottom: 10px;
+    color: #f39c12; /* Match the golden yellow accent */
+}
+
+.temp {
+    font-size: 1.5em;
+    font-weight: bold;
+    color: #e67e22; /* Use the primary orange */
+}
+
+.details {
+    font-size: 0.9em;
+    color: #666;
+    margin-top: 10px;
+    line-height: 1.4;
+}
+
+.details strong {
+    color: #4a4a4a;
+}
+
+@keyframes fadeIn {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* --- Modal Styles --- */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0,0,0,0.5);
+    justify-content: center;
+    align-items: center;
+}
+
+.modal-content {
+    background-color: #fefefe;
+    margin: auto;
+    padding: 25px;
+    border: none;
+    width: 90%;
+    max-width: 500px;
+    border-radius: 15px;
+    box-shadow: 0 5px 25px rgba(0,0,0,0.2);
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 10px;
+    margin-bottom: 15px;
+}
+
+.modal-header h2 {
+    margin: 0;
+    color: #e67e22;
+}
+
+.close-button {
+    color: #ccc;
+    font-size: 32px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: color 0.2s ease;
+}
+
+.close-button:hover,
+.close-button:focus {
+    color: #333;
+}
+
+.hourly-forecast-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.hourly-item {
+    display: grid;
+    grid-template-columns: 80px 50px 1fr;
+    align-items: center;
+    background-color: #fcfcfc;
+    padding: 10px;
+    border-radius: 8px;
+    font-size: 0.95em;
+    border: 1px solid #f0f0f0;
+}
+
+.hourly-item .time {
+    font-weight: bold;
+    color: #e67e22; /* Changed from blue to orange */
+}
+
+.hourly-item .icon {
+    font-size: 1.8em;
+    text-align: center;
+    color: #f39c12;
+}
+    </style>
+</head>
+<body>
+
+    <div class="weather-container">
+        <div class="header">
+            <h1>5-Day Weather Forecast</h1>
+            <p>Rizal, Zamboanga Peninsula, Philippines</p>
+        </div>
+        <div class="forecast-grid"></div>
+    </div>
+
+    <div id="hourly-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modal-title">Hourly Forecast</h2>
+                <span class="close-button">&times;</span>
+            </div>
+            <div id="hourly-forecast-content" class="hourly-forecast-grid">
+                </div>
+        </div>
+    </div>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+
+        // --- Expanded Weather Data with Hourly Details ---
+        // This simulates a more detailed API response.
+        const fullForecastData = [
+            { // Day 0
+                icon: '🌦️', temp: '29°C', condition: 'Partly Cloudy', rain: '40%', wind: '9 km/h',
+                hourly: [
+                    { time: '1:00 PM', icon: '🌤️', temp: '29°C', condition: 'Partly Sunny' },
+                    { time: '4:00 PM', icon: '🌦️', temp: '28°C', condition: 'Afternoon Showers' },
+                    { time: '7:00 PM', icon: '☁️', temp: '27°C', condition: 'Cloudy Evening' },
+                    { time: '10:00 PM', icon: '🌙', temp: '26°C', condition: 'Clear Night' }
+                ]
+            },
+            { // Day 1
+                icon: '⛈️', temp: '28°C', condition: 'Thunderstorms', rain: '75%', wind: '11 km/h',
+                hourly: [
+                    { time: '9:00 AM', icon: '☁️', temp: '27°C', condition: 'Overcast' },
+                    { time: '12:00 PM', icon: '🌧️', temp: '28°C', condition: 'Heavy Rain' },
+                    { time: '3:00 PM', icon: '⛈️', temp: '27°C', condition: 'Thunderstorm' },
+                    { time: '6:00 PM', icon: '🌧️', temp: '26°C', condition: 'Lingering Showers' }
+                ]
+            },
+            { // Day 2
+                icon: '☁️', temp: '29°C', condition: 'Cloudy', rain: '55%', wind: '10 km/h',
+                hourly: [
+                    { time: '9:00 AM', icon: '☁️', temp: '27°C', condition: 'Cloudy' },
+                    { time: '12:00 PM', icon: '☁️', temp: '29°C', condition: 'Overcast' },
+                    { time: '3:00 PM', icon: '🌦️', temp: '28°C', condition: 'Light Drizzle' },
+                    { time: '6:00 PM', icon: '☁️', temp: '27°C', condition: 'Cloudy' }
+                ]
+            },
+            { // Day 3
+                icon: '☀️', temp: '30°C', condition: 'Sunny', rain: '20%', wind: '8 km/h',
+                hourly: [
+                    { time: '9:00 AM', icon: '☀️', temp: '28°C', condition: 'Clear Skies' },
+                    { time: '12:00 PM', icon: '☀️', temp: '30°C', condition: 'Sunny and Hot' },
+                    { time: '3:00 PM', icon: '🌤️', temp: '30°C', condition: 'Mostly Sunny' },
+                    { time: '6:00 PM', icon: '☀️', temp: '29°C', condition: 'Clear Evening' }
+                ]
+            },
+            { // Day 4
+                icon: '🌤️', temp: '30°C', condition: 'Mostly Sunny', rain: '25%', wind: '9 km/h',
+                hourly: [
+                    { time: '9:00 AM', icon: '🌤️', temp: '28°C', condition: 'Some Clouds' },
+                    { time: '12:00 PM', icon: '☀️', temp: '30°C', condition: 'Sunny' },
+                    { time: '3:00 PM', icon: '🌤️', temp: '30°C', condition: 'Partly Cloudy' },
+                    { time: '6:00 PM', icon: '🌤️', temp: '29°C', condition: 'Few Clouds' }
+                ]
+            }
+        ];
+
+        const forecastGrid = document.querySelector('.forecast-grid');
+        const modal = document.getElementById('hourly-modal');
+        const modalTitle = document.getElementById('modal-title');
+        const hourlyContent = document.getElementById('hourly-forecast-content');
+        const closeModalButton = document.querySelector('.close-button');
+
+        // --- Main Function to Update Weather Display ---
+        function updateWeatherDisplay() {
+            // Clear any existing content before refreshing
+            forecastGrid.innerHTML = '';
+            
+            const daysOfWeek = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+            const today = new Date();
+
+            fullForecastData.forEach((dayData, index) => {
+                const futureDate = new Date(today);
+                futureDate.setDate(today.getDate() + index);
+                const dayName = daysOfWeek[futureDate.getDay()];
+
+                const card = document.createElement('div');
+                card.className = 'day-card';
+                if (index === 0) {
+                    card.classList.add('today');
+                }
+                
+                card.style.animationDelay = `${index * 0.1}s`;
+
+                card.innerHTML = `
+                    <h3>${dayName}</h3>
+                    <div class="weather-icon">${dayData.icon}</div>
+                    <div class="temp">${dayData.temp}</div>
+                    <div class="details">
+                        <strong>Condition:</strong> ${dayData.condition}<br>
+                        <strong>Rain:</strong> ${dayData.rain}<br>
+                        <strong>Wind:</strong> ${dayData.wind}
+                    </div>
+                `;
+
+                // Add click event listener to each card to show the modal
+                card.addEventListener('click', () => {
+                    showHourlyForecast(index, dayName);
+                });
+
+                forecastGrid.appendChild(card);
+            });
+        }
+
+        // --- Function to Show Hourly Forecast Modal ---
+        function showHourlyForecast(dayIndex, dayName) {
+            const dayDetails = fullForecastData[dayIndex];
+            modalTitle.textContent = `Hourly for ${dayName}`;
+            
+            // Clear previous hourly data
+            hourlyContent.innerHTML = '';
+
+            // Populate modal with new hourly data
+            dayDetails.hourly.forEach(hour => {
+                const item = document.createElement('div');
+                item.className = 'hourly-item';
+                item.innerHTML = `
+                    <div class="time">${hour.time}</div>
+                    <div class="icon">${hour.icon}</div>
+                    <div class="details"><strong>${hour.temp}</strong> - ${hour.condition}</div>
+                `;
+                hourlyContent.appendChild(item);
+            });
+
+            modal.style.display = 'flex'; // Show the modal
+        }
+
+        // --- Event Listeners for Closing the Modal ---
+        closeModalButton.addEventListener('click', () => {
+            modal.style.display = 'none';
+        });
+
+        // Close modal if user clicks on the background overlay
+        window.addEventListener('click', (event) => {
+            if (event.target === modal) {
+                modal.style.display = 'none';
+            }
+        });
+
+        // --- Initial Load and Auto-Refresh ---
+        updateWeatherDisplay(); // Initial call to display weather on page load
+
+        // Set an interval to refresh the weather display every 60 seconds (60000 milliseconds)
+        // In a real app, this would re-fetch data from an API.
+        setInterval(updateWeatherDisplay, 60000);
+    });
+    </script>
+
+</body>
+</html>

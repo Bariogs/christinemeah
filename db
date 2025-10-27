@@ -1,0 +1,192 @@
+-- ####################################################################
+-- #                                                                  #
+-- #    FULL DATABASE SCRIPT FOR SCHOOL CLINIC MANAGEMENT SYSTEM      #
+-- #                                                                  #
+-- ####################################################################
+
+
+-- #################################
+-- # 1. DATABASE SETUP
+-- #################################
+CREATE DATABASE IF NOT EXISTS school_clinic_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE school_clinic_db;
+
+
+-- #################################
+-- # 2. CORE USER MANAGEMENT
+-- #################################
+
+-- The central table for all users, containing common login and profile data.
+CREATE TABLE users (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_type ENUM('student', 'nurse') NOT NULL,
+    email VARCHAR(100) UNIQUE NOT NULL,
+    password_hash VARCHAR(255) NOT NULL, -- IMPORTANT: Always store hashed passwords, never plain text.
+    name VARCHAR(100) NOT NULL,
+    gender ENUM('Male', 'Female', 'Other') NOT NULL,
+    contact VARCHAR(20) NULL,
+    profile_path VARCHAR(255) NULL, -- Stores the path to a user's profile picture.
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Holds student-specific information, linked to the main users table.
+CREATE TABLE students (
+    user_id INT PRIMARY KEY,
+    school_id VARCHAR(50) UNIQUE NOT NULL,
+    course VARCHAR(50) NULL,
+    block VARCHAR(20) NULL,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+-- Holds nurse-specific information, linked to the main users table.
+CREATE TABLE nurses (
+    user_id INT PRIMARY KEY,
+    license_number VARCHAR(50) UNIQUE NOT NULL,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+
+-- #################################
+-- # 3. MEDICAL AND APPOINTMENT MANAGEMENT
+-- #################################
+
+-- For managing medicine inventory.
+CREATE TABLE medicines (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) UNIQUE NOT NULL,
+    description TEXT NULL,
+    stock INT NOT NULL DEFAULT 0,
+    max_stock INT NOT NULL DEFAULT 1000, -- Useful for inventory alerts (e.g., "low stock").
+    last_updated TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+-- For student-initiated appointment requests.
+CREATE TABLE appointments (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    student_user_id INT NOT NULL,
+    reason TEXT NOT NULL,
+    appointment_datetime DATETIME NOT NULL,
+    status ENUM('Pending', 'Confirmed', 'Completed', 'Canceled') NOT NULL DEFAULT 'Pending',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (student_user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+-- This table logs the details of a completed visit/consultation.
+CREATE TABLE consultations (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    appointment_id INT UNIQUE NOT NULL, -- Each consultation corresponds to one appointment.
+    student_user_id INT NOT NULL,
+    nurse_user_id INT NOT NULL,
+    diagnosis TEXT NULL,
+    notes TEXT NULL, -- Nurse's private notes or observations.
+    consultation_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (appointment_id) REFERENCES appointments(id),
+    FOREIGN KEY (student_user_id) REFERENCES users(id),
+    FOREIGN KEY (nurse_user_id) REFERENCES users(id)
+);
+
+-- This junction table correctly logs which medicines were given during a consultation.
+CREATE TABLE dispensed_medicines (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    consultation_id INT NOT NULL,
+    medicine_id INT NOT NULL,
+    quantity_dispensed INT NOT NULL,
+    FOREIGN KEY (consultation_id) REFERENCES consultations(id) ON DELETE CASCADE,
+    FOREIGN KEY (medicine_id) REFERENCES medicines(id)
+);
+
+
+-- #################################
+-- # 4. VALIDATION TABLES (OPTIONAL)
+-- #################################
+
+-- Master list of valid students for registration validation.
+CREATE TABLE valid_students (
+    school_id VARCHAR(50) PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    course VARCHAR(50) NULL,
+    block VARCHAR(20) NULL,
+    gender ENUM('Male', 'Female', 'Other') NOT NULL
+);
+
+-- Master list of valid nurses for registration validation.
+CREATE TABLE valid_nurses (
+    license_number VARCHAR(50) PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(100) NULL,
+    gender ENUM('Male', 'Female', 'Other') NOT NULL
+);
+
+
+-- ####################################################################
+-- #                                                                  #
+-- #                    SAMPLE DATA INSERTS                           #
+-- #              (Demonstrates the complete workflow)                #
+-- #                                                                  #
+-- ####################################################################
+
+
+-- Step 1: Populate Validation Tables (Admin Task)
+-- ------------------------------------------------
+INSERT INTO valid_students (school_id, name, course, block, gender) VALUES
+('COL-2025-001', 'Ben Clark', 'BSN', 'B-1A', 'Male'),
+('COL-2025-002', 'Chloe Davis', 'BSIT', 'C-2B', 'Female');
+
+INSERT INTO valid_nurses (license_number, name, email, gender) VALUES
+('PNL-1234567', 'Alice Smith R.N.', 'alice.smith@clinic.com', 'Female');
+
+
+-- Step 2: Users Register (App Workflow)
+-- ------------------------------------------------
+-- Nurse Alice registers.
+INSERT INTO users (user_type, email, password_hash, name, gender, contact) VALUES
+('nurse', 'alice.smith@clinic.com', '$2y$10$hashedstringforAlice', 'Alice Smith R.N.', 'Female', '09171234567');
+-- The application gets the ID of the new user (which is 1) and links it.
+INSERT INTO nurses (user_id, license_number) VALUES
+(1, 'PNL-1234567');
+
+-- Student Ben registers.
+INSERT INTO users (user_type, email, password_hash, name, gender, contact) VALUES
+('student', 'ben.clark@school.com', '$2y$10$hashedstringforBen', 'Ben Clark', 'Male', '09189876543');
+-- The application gets the ID of the new user (which is 2) and links it.
+INSERT INTO students (user_id, school_id, course, block) VALUES
+(2, 'COL-2025-001', 'BSN', 'B-1A');
+
+
+-- Step 3: Nurse adds medicine to inventory (App Workflow)
+-- ------------------------------------------------
+INSERT INTO medicines (name, description, stock, max_stock) VALUES
+('Paracetamol 500mg', 'For fever and pain relief.', 500, 1000),
+('Ibuprofen 200mg', 'For pain, fever, and inflammation.', 300, 1000),
+('Antiseptic Wipes', 'For cleaning minor wounds.', 800, 2000);
+
+
+-- Step 4: Student requests an appointment (App Workflow)
+-- ------------------------------------------------
+INSERT INTO appointments (student_user_id, reason, appointment_datetime) VALUES
+(2, 'Severe headache and slight fever since this morning.', '2025-10-06 10:00:00');
+
+
+-- Step 5: Nurse confirms and completes the appointment (App Workflow)
+-- ------------------------------------------------
+-- First, nurse confirms the appointment (ID=1).
+UPDATE appointments SET status = 'Confirmed' WHERE id = 1;
+
+-- After the visit, the nurse logs the consultation and marks the appointment as 'Completed'.
+-- This would happen at the same time in a single transaction in the actual application.
+INSERT INTO consultations (appointment_id, student_user_id, nurse_user_id, diagnosis, notes) VALUES
+(1, 2, 1, 'Tension headache, possible mild viral infection.', 'Advised rest and hydration. Patient vital signs are normal.');
+UPDATE appointments SET status = 'Completed' WHERE id = 1;
+
+
+-- Step 6: Nurse logs the dispensed medicine for that consultation (App Workflow)
+-- ------------------------------------------------
+-- The consultation ID is 1. The medicine ID for Paracetamol is 1.
+INSERT INTO dispensed_medicines (consultation_id, medicine_id, quantity_dispensed) VALUES
+(1, 1, 4); -- Gave 4 tablets of Paracetamol
+
+-- The application would then automatically decrease the medicine stock.
+UPDATE medicines SET stock = stock - 4 WHERE id = 1;
+
+
+-- End of script.

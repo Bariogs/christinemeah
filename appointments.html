@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Appointment Form</title>
+  <link rel="stylesheet" href="appointments.css">
+</head>
+<body>
+  <div class="appointment-container">
+    <h2>Set Appointment</h2>
+   <button id="back-btn">Back</button>
+    <form id="appointment-form">
+      <label for="name">Full Name:</label>
+      <input type="text" id="name" name="name" required>
+
+      <label for="id">School ID:</label>
+      <input type="text" id="id" name="id" required>
+
+      <label for="course">Course:</label>
+      <input type="text" id="course" name="course" required>
+
+      <label for="block">Block:</label>
+      <input type="text" id="block" name="block" required>
+
+      <label for="reason">Reason:</label>
+      <textarea id="reason" name="reason" rows="4" required></textarea>
+
+      <button type="submit">Submit Appointment</button>
+    </form>
+  </div>
+
+  <script src="appointments.js"></script>
+</body>
+</html>
